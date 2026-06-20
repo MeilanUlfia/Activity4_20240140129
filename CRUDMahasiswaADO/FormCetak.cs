@@ -15,7 +15,14 @@ namespace CRUDMahasiswaADO
         // Memanggil class DAL (Menggantikan kode SqlConnection panjang Anda sebelumnya)
         DAL dbLogic = new DAL();
 
-            }
+        // Pastikan nama CrystalReport1 ini sudah sesuai dengan file desain report Anda
+        CrystalReport1 listMahasiswa = new CrystalReport1();
+
+        // Deklarasi variabel
+        string prodi;
+        DateTime tglmasuk;
+
+       
         }
     }
 }
