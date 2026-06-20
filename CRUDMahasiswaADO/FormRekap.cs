@@ -62,4 +62,28 @@ namespace CRUDMahasiswaADO
                 string prodi = cmbProdi.SelectedValue.ToString();
                 DateTime tglMasuk = dtpTanggalMasuk.Value;
 
-               
+                // Mengambil data rekap mahasiswa secara instan lewat DAL (dbLogic)
+                dtMahasiswa = dbLogic.getDataRekap(prodi, tglMasuk);
+
+                dataGridView1.DataSource = dtMahasiswa;
+
+                // Jika datanya ada (lebih dari 0 baris), tombol cetak diaktifkan
+                if (dtMahasiswa != null && dtMahasiswa.Rows.Count > 0)
+                {
+                    btnCetak.Enabled = true;
+                }
+                else
+                {
+                    btnCetak.Enabled = false;
+                    MessageBox.Show("Data tidak ditemukan");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal load data rekap: " + ex.Message);
+            }
+        }
+
+       
+    }
+}
