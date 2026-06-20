@@ -50,4 +50,16 @@ namespace CRUDMahasiswaADO
             }
         }
 
-        
+        private void btnLoad_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (cmbProdi.SelectedValue == null)
+                {
+                    return; // Mencegah proses jika belum ada prodi yang terpilih
+                }
+
+                string prodi = cmbProdi.SelectedValue.ToString();
+                DateTime tglMasuk = dtpTanggalMasuk.Value;
+
+               
