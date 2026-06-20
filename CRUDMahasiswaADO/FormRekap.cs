@@ -84,6 +84,18 @@ namespace CRUDMahasiswaADO
             }
         }
 
-       
+        private void btnCetak_Click(object sender, EventArgs e)
+        {
+            if (cmbProdi.SelectedValue == null)
+            {
+                MessageBox.Show("Silakan pilih Prodi terlebih dahulu!");
+                return;
+            }
+
+            // Mengirim data Prodi dan Tanggal ke FormCetak (Untuk diproses Crystal Report di Langkah 16)
+            FormCetak frm2 = new FormCetak(cmbProdi.SelectedValue.ToString(), dtpTanggalMasuk.Value);
+            frm2.Show();
+            this.Hide();
+        }
     }
 }
