@@ -22,7 +22,29 @@ namespace CRUDMahasiswaADO
         string prodi;
         DateTime tglmasuk;
 
-       
+
+        public FormCetak(string Prodi, DateTime TglMasuk)
+        {
+            InitializeComponent();
+
+            prodi = Prodi;
+            tglmasuk = TglMasuk;
+
+            try
+            {
+                // Mengambil data report dengan memanggil fungsi di DAL
+                DataTable dtMahasiswa = dbLogic.getDataRekap(prodi, tglmasuk);
+
+                // Mengirimkan data ke desain Crystal Report
+                listMahasiswa.SetDataSource(dtMahasiswa);
+                crystalReportViewer1.ReportSource = listMahasiswa;
+                crystalReportViewer1.Refresh();
+            }
+            catch (Exception ex)
+            {
+                // dbLogic.InsertLog(ex.Message); // (Garis miring ini bisa dihapus jika ingin menggunakan fitur log)
+                MessageBox.Show("Gagal load data: " + ex.Message);
+            }
         }
     }
 }
