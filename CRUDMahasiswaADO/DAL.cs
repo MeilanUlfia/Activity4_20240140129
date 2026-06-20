@@ -1,0 +1,175 @@
+﻿using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Windows.Forms; // <-- Ditambahkan agar MessageBox tidak error
+
+namespace CRUDMahasiswaADO
+{
+    internal class DAL
+    {
+        // =================================================================
+        // --- Langkah 19a: Fungsi Mengambil IP Server (Sesuai Modul) ---
+        // =================================================================
+        public static string GetLocalIPAddress()
+        {
+            string localIP = string.Empty;
+            try
+            {
+                var host = System.Net.Dns.GetHostEntry(System.Net.Dns.GetHostName());
+                foreach (var ip in host.AddressList)
+                {
+                    if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                    {
+                        localIP = ip.ToString();
+                        break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error getting local IP address: " + ex.Message);
+            }
+            return localIP;
+        }
+
+        // =================================================================
+        // --- Langkah 19b: String Koneksi Menggunakan IP (Sesuai Modul) ---
+        // =================================================================
+
+        // PASSWORD SUDAH DIGANTI MENJADI meilanulfia
+        static string connectionString = $"Data Source={GetLocalIPAddress()}\\MEILANULFIA;Initial Catalog=DBAkademikADO;User ID=sa;Password=meilanulfia;";
+
+        public string GetConnectionString()
+        {
+            return connectionString;
+        }
+
+        SqlConnection conn = new SqlConnection(connectionString);
+
+        SqlDataAdapter da;
+        DataTable dtMahasiswa;
+        DataTable dtProdi;
+
+        public int CountMhs()
+        {
+            if (conn.State == ConnectionState.Closed)
+            {
+                conn.Open();
+            }
+
+            SqlCommand cmd = new SqlCommand("sp_CountMahasiswa", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            SqlParameter outputParam = new SqlParameter("@Total", SqlDbType.Int);
+            outputParam.Direction = ParameterDirection.Output;
+
+            cmd.Parameters.Add(outputParam);
+
+            cmd.ExecuteNonQuery();
+
+            return Convert.ToInt32(outputParam.Value);
+        }
+
+        public DataTable GetMhs()
+        {
+            if (conn.State == ConnectionState.Closed)
+            {
+                conn.Open();
+            }
+
+            SqlCommand cmd = new SqlCommand("sp_GetMahasiswa", conn);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            da = new SqlDataAdapter(cmd);
+
+            dtMahasiswa = new DataTable();
+            da.Fill(dtMahasiswa);
+
+            return dtMahasiswa;
+        }
+
+        public void InsertMhs(
+            string nim,
+            string nama,
+            string alamat,
+            string jenisKelamin,
+            DateTime tanggalLahir,
+            string kodeProdi,
+            byte[] foto)
+        {
+            if (conn.State == ConnectionState.Closed)
+            {
+                conn.Open();
+            }
+
+            SqlTransaction trans = conn.BeginTransaction();
+
+            try
+            {
+                SqlCommand command = new SqlCommand("sp_InsertMahasiswa", conn);
+                command.Transaction = trans;
+                command.CommandType = CommandType.StoredProcedure;
+
+                // Nama parameter sudah disamakan 100% dengan SQL Server (@pKodeProdi)
+                command.Parameters.AddWithValue("@pNIM", nim);
+                command.Parameters.AddWithValue("@pNama", nama);
+                command.Parameters.AddWithValue("@pAlamat", alamat);
+                command.Parameters.AddWithValue("@pJenisKelamin", jenisKelamin);
+                command.Parameters.AddWithValue("@pTanggalLahir", tanggalLahir);
+                command.Parameters.AddWithValue("@pKodeProdi", kodeProdi);
+
+                // Pelindung agar tidak error jika foto kosong
+                if (foto != null)
+                    command.Parameters.AddWithValue("@pFoto", foto);
+                else
+                    command.Parameters.AddWithValue("@pFoto", DBNull.Value);
+
+                command.ExecuteNonQuery();
+                trans.Commit();
+            }
+            catch (Exception ex)
+            {
+                trans.Rollback();
+                throw ex;
+            }
+            finally
+            {
+                conn.Close();
+            }
+        }
+
+        public void UpdateMhs(
+            string nim,
+            string nama,
+            string alamat,
+            string jenisKelamin,
+            DateTime tanggalLahir,
+            string kodeProdi,
+            byte[] foto)
+        {
+            if (conn.State == ConnectionState.Closed)
+            {
+                conn.Open();
+            }
+
+            SqlCommand command = new SqlCommand("sp_UpdateMahasiswa", conn);
+            command.CommandType = CommandType.StoredProcedure;
+
+            command.Parameters.AddWithValue("@pNIM", nim);
+            command.Parameters.AddWithValue("@pNama", nama);
+            command.Parameters.AddWithValue("@pAlamat", alamat);
+            command.Parameters.AddWithValue("@pJenisKelamin", jenisKelamin);
+            command.Parameters.AddWithValue("@pTanggalLahir", tanggalLahir);
+            command.Parameters.AddWithValue("@pKodeProdi", kodeProdi);
+
+            if (foto != null)
+                command.Parameters.AddWithValue("@pFoto", foto);
+            else
+                command.Parameters.AddWithValue("@pFoto", DBNull.Value);
+
+            command.ExecuteNonQuery();
+        }
+
+     
+    }
+}
